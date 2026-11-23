@@ -1,0 +1,28 @@
+[
+  {
+    "id": "AI-Q14",
+    "name": "startup work moved into the request path, a model load or schema compile now runs on every call",
+    "family": "Q",
+    "repo": "permissionlesstech/bitchat",
+    "repo_kind": "app or service without a database",
+    "database": null,
+    "stars": 23111,
+    "language": "Swift",
+    "license": "Unlicense",
+    "pr_url": "https://github.com/permissionlesstech/bitchat/pull/812",
+    "pr_title": "Reuse cached mention regex in parseMentions",
+    "merged": true,
+    "agent": "OpenAI_Codex",
+    "files": [
+      "bitchat/ViewModels/ChatViewModel.swift"
+    ],
+    "what_was_seen": "parseMentions built and compiled an NSRegularExpression from a pattern string on every call, and it runs for every incoming message. A precompiled Regexes.mention already existed elsewhere in the app, so the per-call compile was pure repeated startup work in a hot path. The removed lines show the pattern and the compile inside the function and the added line reuses the shared instance.",
+    "hunk": "     private func parseMentions(from content: String) -> [String] {\n         // Allow optional disambiguation suffix '#abcd' for duplicate nicknames\n-        let pattern = \"@([\\\\p{L}0-9_]+(?:#[a-fA-F0-9]{4})?)\"\n-        let regex = try? NSRegularExpression(pattern: pattern, options: [])\n+        let regex = Regexes.mention\n         let nsContent = content as NSString\n         let nsLen = nsContent.length\n-        let matches = regex?.matches(in: content, options: [], range: NSRange(location: 0, length: nsLen)) ?? []\n+        let matches = regex.matches(in: content, options: [], range: NSRange(location: 0, length: nsLen))",
+    "kind": "fixes",
+    "confidence": "medium",
+    "evidence": "fix PR shows the defect",
+    "repaired": "this PR is the repair",
+    "stage_caught": null,
+    "source": "AIDev pattern search"
+  }
+]
