@@ -1,0 +1,36 @@
+{
+ "title": "What goes wrong before the fix",
+ "steps": [
+  {
+   "title": "A message arrives",
+   "sub": "Over Bluetooth mesh or Nostr"
+  },
+  {
+   "title": "parseMentions scans it for @nicknames",
+   "sub": ""
+  },
+  {
+   "title": "It compiles the regex again",
+   "sub": "NSRegularExpression(pattern:) on every message",
+   "tone": "bad"
+  },
+  {
+   "title": "The same regex already exists, compiled once",
+   "sub": "Regexes.mention, a static",
+   "tone": "good"
+  }
+ ],
+ "looks": {
+  "title": "What users see",
+  "value": "Mentions work",
+  "sub": "Messages are parsed correctly",
+  "tone": "good"
+ },
+ "actual": {
+  "title": "Actual cost",
+  "value": "A compile per message",
+  "sub": "CPU and battery spent on a busy path",
+  "tone": "bad"
+ },
+ "caption": "From the code at BASE eb35608fa1 (ChatViewModel.parseMentions) and the fix fb43a8b0f5 (PR 812), which reuses Regexes.mention."
+}

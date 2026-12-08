@@ -1,0 +1,41 @@
+{
+ "summary": "BitChat is a peer-to-peer messaging app (Bluetooth mesh and Nostr) for iOS and macOS. Every incoming message is scanned for @mentions, and before PR 812 the scan compiled its regular expression again for every message, although the same pattern was already compiled once at startup elsewhere in the app. Wasted work on the busiest path. **Performance, resiliency.** Control case (fixed upstream); captured, not reproduced.",
+ "flow": {
+  "title": "What goes wrong before the fix",
+  "steps": [
+   {
+    "title": "A message arrives",
+    "sub": "Over Bluetooth mesh or Nostr"
+   },
+   {
+    "title": "parseMentions scans it for @nicknames",
+    "sub": ""
+   },
+   {
+    "title": "It compiles the regex again",
+    "sub": "NSRegularExpression(pattern:) on every message",
+    "tone": "bad"
+   },
+   {
+    "title": "The same regex already exists, compiled once",
+    "sub": "Regexes.mention, a static",
+    "tone": "good"
+   }
+  ],
+  "looks": {
+   "title": "What users see",
+   "value": "Mentions work",
+   "sub": "Messages are parsed correctly",
+   "tone": "good"
+  },
+  "actual": {
+   "title": "Actual cost",
+   "value": "A compile per message",
+   "sub": "CPU and battery spent on a busy path",
+   "tone": "bad"
+  },
+  "caption": "From the code at BASE eb35608fa1 (ChatViewModel.parseMentions) and the fix fb43a8b0f5 (PR 812), which reuses Regexes.mention."
+ },
+ "diagrams": [],
+ "noRecording": "This case was captured from the upstream fix and has not been reproduced or recorded with AppMap yet. The issue graph is drawn from the code at the commit before the fix. There is no AppMap recorder for Swift; the README describes how it could be measured on macOS."
+}

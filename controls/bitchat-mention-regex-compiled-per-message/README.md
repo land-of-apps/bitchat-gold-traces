@@ -1,6 +1,26 @@
 # BitChat: `parseMentions` compiles its regular expression on every incoming message
 
-    upstream       permissionlesstech/bitchat
+<!-- cover:start -->
+## At a glance
+
+BitChat is a peer-to-peer messaging app (Bluetooth mesh and Nostr) for iOS and macOS. Every incoming message is scanned for @mentions, and before PR 812 the scan compiled its regular expression again for every message, although the same pattern was already compiled once at startup elsewhere in the app. Wasted work on the busiest path. **Performance, resiliency.** Control case (fixed upstream); captured, not reproduced.
+
+![What goes wrong](diagrams/issue-flow.svg)
+
+## Recordings
+
+This case was captured from the upstream fix and has not been reproduced or recorded with AppMap yet. The issue graph is drawn from the code at the commit before the fix. There is no AppMap recorder for Swift; the README describes how it could be measured on macOS.
+
+How it could be recorded: [Recording](#recording).
+
+## Where to look
+
+The defect and the fix are quoted from the code in the sections below; the fix itself is in [`files/fix.diff`](files/fix.diff).
+
+---
+<!-- cover:end -->
+
+upstream       permissionlesstech/bitchat
     what it is     Peer to peer messaging app over Bluetooth mesh and Nostr, for iOS and
                    macOS. Every incoming message is scanned for `@nickname` mentions
     stack          Swift, SwiftUI, Foundation `NSRegularExpression`
